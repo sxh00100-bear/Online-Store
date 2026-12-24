@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hamza Chafi — Online Store</title>
-  <meta name="description" content="Online store by Hamza Chafi. Browse products and place your order." />
-  <meta property="og:title" content="Hamza Chafi — Online Store" />
-  <meta property="og:description" content="Browse engineering-friendly products and place your order." />
+  <title>SXH Tools & Supplies — Online Store</title>
+  <meta name="description" content="SXH Tools & Supplies. Browse tools, 3D printing materials, and safety supplies and place your order." />
+  <meta property="og:title" content="SXH Tools & Supplies — Online Store" />
+  <meta property="og:description" content="Tools, 3D printing materials, and safety supplies for makers and professionals." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/img/og-image.png" />
   <link rel="icon" href="favicon.png" />
@@ -19,9 +19,8 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="logo" aria-label="Hamza Chafi Store">
-        <img src="assets/img/logo.svg" alt="Logo" height="32" />
-        <span>Hamza Chafi</span>
+      <a href="/" class="logo" aria-label="SXH Tools & Supplies Store">
+        <span>SXH Tools &amp; Supplies</span>
       </a>
       <nav class="main-nav" aria-label="Primary">
         <a href="#products">Products</a>
@@ -40,11 +39,10 @@
     <section class="hero">
       <div class="container hero-inner">
         <div>
-          <h1>Modern, Minimal Online Store</h1>
-          <p class="subtitle">Curated products — fast, lightweight, and mobile‑first storefront built for you by <strong>Hamza Chafi</strong>.</p>
+          <h1>Tools, Materials &amp; Safety Supplies</h1>
+          <p class="subtitle">Quality measuring tools, 3D printing filament, and protective gear for makers and professionals.</p>
           <a href="#products" class="btn primary">Shop Now</a>
         </div>
-        <img class="hero-image" src="assets/img/hero.png" alt="Store preview" />
       </div>
     </section>
 
@@ -74,15 +72,20 @@
     <section id="contact" class="contact">
       <div class="container">
         <h2>Contact</h2>
-        <p>If you have any questions or want to place a custom order, email me at <a href="mailto:orders@example.com">orders@example.com</a>.</p>
-        <p class="note">Tip: you can change this email in <code>assets/js/config.js</code>.</p>
+        <p>If you have any questions or want to place a custom order, email us at <a href="mailto:sxh00100@gmail.com">sxh00100@gmail.com</a>.</p>
+        <p>We typically respond within 1–2 business days.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>© <span id="year"></span> Hamza Chafi. All rights reserved.</p>
+      <p>© <span id="year"></span> SXH Tools &amp; Supplies. All rights reserved.</p>
+      <p>
+        <a href="pages/terms.html">Terms &amp; Refund Policy</a> ·
+        <a href="pages/privacy.html">Privacy Policy</a> ·
+        <a href="#contact">Contact</a>
+      </p>
     </div>
   </footer>
 
@@ -98,25 +101,13 @@
       <div class="row"><span>Shipping</span><span id="cart-shipping">0</span></div>
       <div class="row"><span>Tax</span><span id="cart-tax">0</span></div>
       <div class="row total"><span>Total</span><span id="cart-total">0</span></div>
-      <button id="checkout-btn" class="btn primary full">Checkout</button>
-      <p class="muted small">Configure payment in <code>assets/js/config.js</code> (mailto / Stripe Payment Link / PayPal).</p>
+      <button id="checkout-btn" class="btn primary full">Checkout with PayPal</button>
+      <p class="muted small">Secure checkout via PayPal.</p>
     </div>
   </aside>
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/app.js"></script>
-<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-<script>
-if (window.netlifyIdentity) {
-  window.netlifyIdentity.on('init', user => {
-    if (!user) {
-      window.netlifyIdentity.on('login', () => {
-        document.location.href = "/admin/";
-      });
-    }
-  });
-}
-</script>  
 </body>
 </html>
