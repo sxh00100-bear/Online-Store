@@ -28,15 +28,18 @@
 
   // Fetch products
   fetch('data/products.json')
-    .then(r=>r.json())
-    .then(products=>{
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(products => {
       state.products = products;
       populateCategories(products);
       applyFilters();
     })
-    .catch(err=>{
+    .catch(err => {
       console.error('Failed to load products', err);
-      el.grid.innerHTML = '<p style="color:#fca5a5">Failed to load products.json. Make sure the file exists.</p>';
+      el.grid.innerHTML = '<p class="muted">Unable to load products at this time.</p>';
     });
 
   // Event listeners
@@ -49,10 +52,11 @@
   el.checkoutBtn.addEventListener('click', checkout);
 
   function populateCategories(products){
-    const cats = Array.from(new Set(products.map(p=>p.category))).sort();
+    const cats = Array.from(new Set(products.map(p => p.category))).sort();
     for(const c of cats){
       const opt = document.createElement('option');
-      opt.value = c; opt.textContent = capitalize(c);
+      opt.value = c;
+      opt.textContent = capitalize(c);
       el.category.appendChild(opt);
     }
   }
@@ -63,14 +67,14 @@
     const sort = el.sort.value;
 
     let list = state.products.filter(p =>
-      (cat==='all' || p.category===cat) &&
-      (p.name.toLowerCase().includes(query) || (p.description||'').toLowerCase().includes(query))
+      (cat === 'all' || p.category === cat) &&
+      (p.name.toLowerCase().includes(query) || (p.description || '').toLowerCase().includes(query))
     );
 
-    if(sort==='featured') list.sort((a,b)=> (b.featured|0) - (a.featured|0));
-    if(sort==='price-asc') list.sort((a,b)=> a.price - b.price);
-    if(sort==='price-desc') list.sort((a,b)=> b.price - a.price);
-    if(sort==='name-asc') list.sort((a,b)=> a.name.localeCompare(b.name));
+    if(sort === 'featured') list.sort((a,b) => (b.featured | 0) - (a.featured | 0));
+    if(sort === 'price-asc') list.sort((a,b) => a.price - b.price);
+    if(sort === 'price-desc') list.sort((a,b) => b.price - a.price);
+    if(sort === 'name-asc') list.sort((a,b) => a.name.localeCompare(b.name));
 
     state.filtered = list;
     renderProducts();
@@ -101,8 +105,8 @@
           <a class="btn" href="#products" onclick="return false;" data-buy-id="${p.id}">Buy now</a>
         </div>
       `;
-      card.querySelector('button[data-id]').addEventListener('click', ()=> addToCart(p.id, 1));
-      card.querySelector('[data-buy-id]').addEventListener('click', ()=> { addToCart(p.id, 1); openCart(); });
+      card.querySelector('button[data-id]').addEventListener('click', () => addToCart(p.id, 1));
+      card.querySelector('[data-buy-id]').addEventListener('click', () => { addToCart(p.id, 1); openCart(); });
       el.grid.appendChild(card);
     }
   }
@@ -112,37 +116,41 @@
     el.backdrop.classList.add('show');
     renderCart();
   }
+
   function closeCart(){
     el.cartDrawer.classList.remove('open');
     el.backdrop.classList.remove('show');
   }
 
   function addToCart(id, qty){
-    const prod = state.products.find(p=>p.id===id);
+    const prod = state.products.find(p => p.id === id);
     if(!prod) return;
-    const item = state.cart.items.find(i=>i.id===id);
-    if(item) item.qty += qty; else state.cart.items.push({id, qty});
+    const item = state.cart.items.find(i => i.id === id);
+    if(item) item.qty += qty;
+    else state.cart.items.push({ id, qty });
     persistCart();
     bumpCartCount();
   }
+
   function removeFromCart(id){
-    state.cart.items = state.cart.items.filter(i=>i.id!==id);
+    state.cart.items = state.cart.items.filter(i => i.id !== id);
     persistCart();
     renderCart();
   }
+
   function updateQty(id, qty){
-    const it = state.cart.items.find(i=>i.id===id);
+    const it = state.cart.items.find(i => i.id === id);
     if(!it) return;
-    it.qty = Math.max(1, qty|0);
+    it.qty = Math.max(1, qty | 0);
     persistCart();
     renderCart();
   }
 
   function renderCart(){
-    const items = state.cart.items.map(i=>{
-      const p = state.products.find(x=>x.id===i.id);
+    const items = state.cart.items.map(i => {
+      const p = state.products.find(x => x.id === i.id);
       return { ...i, product: p };
-    }).filter(x=>!!x.product);
+    }).filter(x => !!x.product);
 
     el.cartItems.innerHTML = '';
     if(!items.length){
@@ -150,7 +158,7 @@
     }
 
     let subtotal = 0;
-    for(const {product:p, qty} of items){
+    for(const { product: p, qty } of items){
       subtotal += p.price * qty;
       const row = document.createElement('div');
       row.className = 'cart-item';
@@ -168,12 +176,12 @@
             <button class="icon-btn" aria-label="Increase">+</button>
           </div>
         </div>
-        <div style="font-weight:700">${fmt(p.price*qty)}</div>
+        <div style="font-weight:700">${fmt(p.price * qty)}</div>
       `;
       const [decBtn, incBtn] = row.querySelectorAll('.qty button');
-      row.querySelector('button[title="Remove"]').addEventListener('click', ()=> removeFromCart(p.id));
-      decBtn.addEventListener('click', ()=> updateQty(p.id, qty-1));
-      incBtn.addEventListener('click', ()=> updateQty(p.id, qty+1));
+      row.querySelector('button[title="Remove"]').addEventListener('click', () => removeFromCart(p.id));
+      decBtn.addEventListener('click', () => updateQty(p.id, qty - 1));
+      incBtn.addEventListener('click', () => updateQty(p.id, qty + 1));
       el.cartItems.appendChild(row);
     }
 
@@ -190,28 +198,27 @@
   }
 
   function bumpCartCount(){
-    const count = state.cart.items.reduce((a,b)=>a+b.qty,0);
+    const count = state.cart.items.reduce((a,b) => a + b.qty, 0);
     el.cartCount.textContent = count;
   }
 
   function checkout(){
-    const items = state.cart.items.map(i=>{
-      const p = state.products.find(x=>x.id===i.id);
+    const items = state.cart.items.map(i => {
+      const p = state.products.find(x => x.id === i.id);
       return { name: p?.name || i.id, qty: i.qty, price: p?.price || 0 };
     });
     if(!items.length){ alert('Your cart is empty.'); return; }
 
-    if(cfg.PAYMENT.MODE==='mailto'){
+    if(cfg.PAYMENT.MODE === 'mailto'){
       const subject = encodeURIComponent(`Order from ${cfg.STORE_NAME} Store`);
-      const lines = items.map(it=>`- ${it.name} x${it.qty} = ${fmt(it.qty*it.price)}`);
-      const total = items.reduce((s,it)=>s+it.qty*it.price,0);
+      const lines = items.map(it => `- ${it.name} x${it.qty} = ${fmt(it.qty * it.price)}`);
+      const total = items.reduce((s,it) => s + it.qty * it.price, 0);
       const body = encodeURIComponent(
         `Hello,
 
 I would like to place the following order:
 
-${lines.join('
-')}
+${lines.join('\n')}
 
 Total: ${fmt(total)}
 
@@ -225,33 +232,51 @@ Thank you!`
       return;
     }
 
-    if(cfg.PAYMENT.MODE==='stripe_link' && cfg.PAYMENT.STRIPE_LINK_URL){
+    if(cfg.PAYMENT.MODE === 'stripe_link' && cfg.PAYMENT.STRIPE_LINK_URL){
       window.open(cfg.PAYMENT.STRIPE_LINK_URL, '_blank');
       return;
     }
 
-    if(cfg.PAYMENT.MODE==='paypal' && cfg.PAYMENT.PAYPAL_CHECKOUT_URL){
+    if(cfg.PAYMENT.MODE === 'paypal' && cfg.PAYMENT.PAYPAL_CHECKOUT_URL){
       window.open(cfg.PAYMENT.PAYPAL_CHECKOUT_URL, '_blank');
       return;
     }
 
-    alert('Payment is not configured. Edit assets/js/config.js');
+    alert('Payment is not configured.');
   }
 
   // Utils
   function loadCart(){
     try{
       return JSON.parse(localStorage.getItem('hc_cart')) || { items: [] };
-    }catch(e){return { items: [] }}
+    }catch(e){
+      return { items: [] };
+    }
   }
+
   function persistCart(){
     localStorage.setItem('hc_cart', JSON.stringify(state.cart));
   }
+
   function fmt(value){
     const s = cfg.CURRENCY_SYMBOL || '';
-    return `${s} ${(value||0).toFixed(2)}`;
+    return `${s} ${(value || 0).toFixed(2)}`;
   }
-  function capitalize(s){ return (s||'').charAt(0).toUpperCase()+s.slice(1); }
-  function debounce(fn, t){ let id; return (...a)=>{ clearTimeout(id); id=setTimeout(()=>fn(...a), t); } }
-  function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',''':'&#39;'}[c])); }
+
+  function capitalize(s){ return (s || '').charAt(0).toUpperCase() + s.slice(1); }
+
+  function debounce(fn, t){
+    let id;
+    return (...a) => { clearTimeout(id); id = setTimeout(() => fn(...a), t); };
+  }
+
+  function escapeHtml(s){
+    return (s || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+  }
 })();
