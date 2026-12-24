@@ -19,11 +19,11 @@
   },
   {
     "id": "sku-103",
-    "name": "Safety Glasses (Anti‑Fog)",
+    "name": "Safety Glasses (Anti-Fog)",
     "category": "safety",
     "price": 79.0,
     "image": "assets/img/product-3.png",
-    "description": "Clear lens, anti‑fog coating, comfortable fit.",
+    "description": "Clear lens, anti-fog coating, comfortable fit.",
     "featured": 0
   }
 ]
